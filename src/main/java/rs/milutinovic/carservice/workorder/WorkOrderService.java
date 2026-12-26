@@ -69,7 +69,13 @@ public class WorkOrderService {
         WorkOrder workOrder = getById(workOrderId);
         ServiceType serviceType = serviceTypeRepository.findById(request.serviceTypeId())
                 .orElseThrow(() -> new ResourceNotFoundException("ServiceType", request.serviceTypeId()));
-        workOrder.addItem(WorkOrderItem.of(serviceType, request.quantity()));
+        if ((request.partsCost() == null) != (request.labourCost() == null)) {
+            throw new InvalidStateException("partsCost and labourCost must be supplied together");
+        }
+        WorkOrderItem item = request.partsCost() == null
+                ? WorkOrderItem.of(serviceType, request.quantity())
+                : WorkOrderItem.of(serviceType, request.quantity(), request.partsCost(), request.labourCost());
+        workOrder.addItem(item);
         return workOrder;
     }
 

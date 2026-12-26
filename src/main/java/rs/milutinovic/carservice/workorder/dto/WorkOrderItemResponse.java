@@ -10,6 +10,8 @@ public record WorkOrderItemResponse(
         String serviceTypeName,
         Integer quantity,
         BigDecimal unitPrice,
+        BigDecimal partsCost,
+        BigDecimal labourCost,
         BigDecimal lineTotal
 ) {
     public static WorkOrderItemResponse from(WorkOrderItem item) {
@@ -19,6 +21,8 @@ public record WorkOrderItemResponse(
                 item.getServiceType().getName(),
                 item.getQuantity(),
                 item.getUnitPrice(),
+                item.getPartsCost(),
+                item.getLabourCost(),
                 item.getLineTotal()
         );
     }

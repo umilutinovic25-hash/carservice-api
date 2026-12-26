@@ -111,6 +111,38 @@ class WorkOrderServiceTest {
     }
 
     @Test
+    void addSplitItemCalculatesUnitAndLineTotalsOnServer() {
+        WorkOrder workOrder = WorkOrder.builder().id(1L).vehicle(vehicle).build();
+        when(workOrderRepository.findById(1L)).thenReturn(Optional.of(workOrder));
+        when(serviceTypeRepository.findById(3L)).thenReturn(Optional.of(serviceType));
+
+        WorkOrder result = workOrderService.addItem(1L, new AddItemRequest(
+                3L, 2, new BigDecimal("15.25"), new BigDecimal("29.75")));
+
+        WorkOrderItem item = result.getItems().get(0);
+        assertThat(item.getPartsCost()).isEqualByComparingTo("15.25");
+        assertThat(item.getLabourCost()).isEqualByComparingTo("29.75");
+        assertThat(item.getUnitPrice()).isEqualByComparingTo("45.00");
+        assertThat(item.getLineTotal()).isEqualByComparingTo("90.00");
+    }
+
+    @Test
+    void addItemRejectsOnlyOneSplitCost() {
+        WorkOrder workOrder = WorkOrder.builder().id(1L).vehicle(vehicle).build();
+        when(workOrderRepository.findById(1L)).thenReturn(Optional.of(workOrder));
+        when(serviceTypeRepository.findById(3L)).thenReturn(Optional.of(serviceType));
+
+        assertThatThrownBy(() -> workOrderService.addItem(1L,
+                new AddItemRequest(3L, 1, new BigDecimal("10.00"), null)))
+                .isInstanceOf(InvalidStateException.class)
+                .hasMessageContaining("supplied together");
+        assertThatThrownBy(() -> workOrderService.addItem(1L,
+                new AddItemRequest(3L, 1, null, new BigDecimal("10.00")))
+        ).isInstanceOf(InvalidStateException.class)
+                .hasMessageContaining("supplied together");
+    }
+
+    @Test
     void changeStatusDelegatesToEntityStateMachine() {
         WorkOrder workOrder = WorkOrder.builder().id(1L).vehicle(vehicle).mechanic(mechanic).build();
         when(workOrderRepository.findById(1L)).thenReturn(Optional.of(workOrder));

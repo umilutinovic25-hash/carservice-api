@@ -36,6 +36,13 @@ public class WorkOrderItem {
     @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
+    /** Optional explicit per-unit parts and labour snapshots. Null means legacy aggregate pricing. */
+    @Column(name = "parts_cost", precision = 10, scale = 2)
+    private BigDecimal partsCost;
+
+    @Column(name = "labour_cost", precision = 10, scale = 2)
+    private BigDecimal labourCost;
+
     @Column(name = "line_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal lineTotal;
 
@@ -44,6 +51,22 @@ public class WorkOrderItem {
         item.serviceType = serviceType;
         item.quantity = quantity;
         item.unitPrice = serviceType.getBasePrice();
+        item.lineTotal = item.unitPrice.multiply(BigDecimal.valueOf(quantity));
+        return item;
+    }
+
+    /**
+     * Creates an explicitly split line. partsCost and labourCost are per-unit amounts;
+     * lineTotal is (partsCost + labourCost) * quantity.
+     */
+    public static WorkOrderItem of(ServiceType serviceType, int quantity,
+                                   BigDecimal partsCost, BigDecimal labourCost) {
+        WorkOrderItem item = new WorkOrderItem();
+        item.serviceType = serviceType;
+        item.quantity = quantity;
+        item.partsCost = partsCost;
+        item.labourCost = labourCost;
+        item.unitPrice = partsCost.add(labourCost);
         item.lineTotal = item.unitPrice.multiply(BigDecimal.valueOf(quantity));
         return item;
     }

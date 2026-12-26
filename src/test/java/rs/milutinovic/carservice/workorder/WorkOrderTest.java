@@ -83,9 +83,24 @@ class WorkOrderTest {
         wo.addItem(item);
 
         assertThat(item.getUnitPrice()).isEqualByComparingTo("45.00");
+        assertThat(item.getPartsCost()).isNull();
+        assertThat(item.getLabourCost()).isNull();
         assertThat(item.getLineTotal()).isEqualByComparingTo("90.00");
         assertThat(item.getWorkOrder()).isSameAs(wo);
         assertThat(wo.getItems()).containsExactly(item);
+    }
+
+    @Test
+    void splitCostsArePerUnitAndComputeServerSide() {
+        WorkOrder wo = newWorkOrder();
+        WorkOrderItem item = WorkOrderItem.of(
+                oilChange(), 3, new BigDecimal("20.00"), new BigDecimal("30.50"));
+        wo.addItem(item);
+
+        assertThat(item.getPartsCost()).isEqualByComparingTo("20.00");
+        assertThat(item.getLabourCost()).isEqualByComparingTo("30.50");
+        assertThat(item.getUnitPrice()).isEqualByComparingTo("50.50");
+        assertThat(item.getLineTotal()).isEqualByComparingTo("151.50");
     }
 
     @Test
